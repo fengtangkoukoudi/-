@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>弱密码识别工具</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">
+                    <span class="icon">🔐</span>
+                    弱密码识别工具
+                </h1>
+                <div class="header-controls">
+                    <button id="langToggle" class="btn-lang">EN</button>
+                    <button id="helpBtn" class="btn-help">?</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主体内容 -->
+        <main class="main-content">
+            <!-- 密码输入区 -->
+            <section class="input-section">
+                <h2 class="section-title" data-zh="请输入您的密码" data-en="Enter your password">请输入您的密码</h2>
+                <div class="password-input-wrapper">
+                    <input 
+                        type="password" 
+                        id="passwordInput" 
+                        class="password-input" 
+                        placeholder="输入密码..."
+                        maxlength="128"
+                        autocomplete="off"
+                    >
+                    <button id="togglePassword" class="toggle-password" title="显示/隐藏密码">
+                        <span class="eye-icon">👁️</span>
+                    </button>
+                </div>
+                <div class="input-actions">
+                    <button id="analyzeBtn" class="btn btn-primary" data-zh="🔍 检测密码强度" data-en="🔍 Analyze Password">
+                        🔍 检测密码强度
+                    </button>
+                    <button id="clearBtn" class="btn btn-secondary" data-zh="🔄 清除" data-en="🔄 Clear">
+                        🔄 清除
+                    </button>
+                    <button id="generateBtn" class="btn btn-accent" data-zh="🎲 生成强密码" data-en="🎲 Generate Strong Password">
+                        🎲 生成强密码
+                    </button>
+                </div>
+            </section>
+
+            <!-- 检测结果区 -->
+            <section id="resultSection" class="result-section hidden">
+                <h2 class="section-title" data-zh="检测结果" data-en="Analysis Results">检测结果</h2>
+                
+                <!-- 强度等级展示 -->
+                <div class="strength-display">
+                    <div class="strength-header">
+                        <span class="strength-label" data-zh="强度等级" data-en="Strength Level">强度等级：</span>
+                        <span id="strengthLevel" class="strength-level">--</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div id="progressBar" class="progress-bar"></div>
+                    </div>
+                    <div class="strength-score">
+                        <span class="score-label" data-zh="评分" data-en="Score">评分：</span>
+                        <span id="strengthScore" class="score-value">0</span>
+                        <span class="score-max">/100</span>
+                    </div>
+                </div>
+
+                <!-- 详细分析 -->
+                <div class="analysis-details">
+                    <h3 class="details-title" data-zh="详细分析" data-en="Detailed Analysis">详细分析</h3>
+                    <ul class="analysis-list">
+                        <li class="analysis-item" id="lengthItem">
+                            <span class="item-icon">📏</span>
+                            <span class="item-label" data-zh="长度" data-en="Length">长度</span>
+                            <span id="lengthValue" class="item-value">--</span>
+                            <span id="lengthStatus" class="item-status"></span>
+                        </li>
+                        <li class="analysis-item" id="uppercaseItem">
+                            <span class="item-icon">🔠</span>
+                            <span class="item-label" data-zh="大写字母" data-en="Uppercase">大写字母</span>
+                            <span id="uppercaseValue" class="item-value">--</span>
+                            <span id="uppercaseStatus" class="item-status"></span>
+                        </li>
+                        <li class="analysis-item" id="lowercaseItem">
+                            <span class="item-icon">🔡</span>
+                            <span class="item-label" data-zh="小写字母" data-en="Lowercase">小写字母</span>
+                            <span id="lowercaseValue" class="item-value">--</span>
+                            <span id="lowercaseStatus" class="item-status"></span>
+                        </li>
+                        <li class="analysis-item" id="numberItem">
+                            <span class="item-icon">🔢</span>
+                            <span class="item-label" data-zh="数字" data-en="Numbers">数字</span>
+                            <span id="numberValue" class="item-value">--</span>
+                            <span id="numberStatus" class="item-status"></span>
+                        </li>
+                        <li class="analysis-item" id="symbolItem">
+                            <span class="item-icon">✨</span>
+                            <span class="item-label" data-zh="特殊符号" data-en="Symbols">特殊符号</span>
+                            <span id="symbolValue" class="item-value">--</span>
+                            <span id="symbolStatus" class="item-status"></span>
+                        </li>
+                        <li class="analysis-item" id="repeatItem">
+                            <span class="item-icon">🔄</span>
+                            <span class="item-label" data-zh="重复字符" data-en="Repeated Chars">重复字符</span>
+                            <span id="repeatValue" class="item-value">--</span>
+                            <span id="repeatStatus" class="item-status"></span>
+                        </li>
+                        <li class="analysis-item" id="patternItem">
+                            <span class="item-icon">⌨️</span>
+                            <span class="item-label" data-zh="键盘模式" data-en="Keyboard Pattern">键盘模式</span>
+                            <span id="patternValue" class="item-value">--</span>
+                            <span id="patternStatus" class="item-status"></span>
+                        </li>
+                        <li class="analysis-item" id="entropyItem">
+                            <span class="item-icon">📊</span>
+                            <span class="item-label" data-zh="熵值" data-en="Entropy">熵值</span>
+                            <span id="entropyValue" class="item-value">--</span>
+                            <span id="entropyStatus" class="item-status"></span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 改进建议 -->
+                <div class="suggestions">
+                    <h3 class="suggestions-title" data-zh="改进建议" data-en="Suggestions">改进建议</h3>
+                    <ul id="suggestionsList" class="suggestions-list">
+                        <!-- 建议项将通过JS动态添加 -->
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 安全小贴士 -->
+            <section class="tips-section">
+                <h3 class="tips-title" data-zh="💡 安全小贴士" data-en="💡 Security Tips">💡 安全小贴士</h3>
+                <ul class="tips-list">
+                    <li data-zh="不要在多个网站使用相同密码" data-en="Don't use the same password across multiple sites">不要在多个网站使用相同密码</li>
+                    <li data-zh="定期更换重要账户密码" data-en="Regularly change passwords for important accounts">定期更换重要账户密码</li>
+                    <li data-zh="使用密码管理器存储复杂密码" data-en="Use a password manager to store complex passwords">使用密码管理器存储复杂密码</li>
+                    <li data-zh="避免使用个人信息（生日、手机号等）作为密码" data-en="Avoid using personal information (birthday, phone number, etc.) as password">避免使用个人信息（生日、手机号等）作为密码</li>
+                </ul>
+            </section>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p data-zh="您的密码仅在本地处理，不会上传到任何服务器" data-en="Your password is processed locally and never uploaded to any server">
+                您的密码仅在本地处理，不会上传到任何服务器
+            </p>
+        </footer>
+    </div>
+
+    <!-- 生成密码对话框 -->
+    <div id="generateModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" data-zh="生成强密码" data-en="Generate Strong Password">生成强密码</h3>
+                <button id="closeModal" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" data-zh="密码长度" data-en="Password Length">密码长度</label>
+                    <input type="range" id="passwordLength" class="form-range" min="8" max="32" value="16">
+                    <span id="lengthDisplay" class="length-display">16</span>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="includeUppercase" checked>
+                        <span data-zh="包含大写字母 (A-Z)" data-en="Include Uppercase (A-Z)">包含大写字母 (A-Z)</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="includeLowercase" checked>
+                        <span data-zh="包含小写字母 (a-z)" data-en="Include Lowercase (a-z)">包含小写字母 (a-z)</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="includeNumbers" checked>
+                        <span data-zh="包含数字 (0-9)" data-en="Include Numbers (0-9)">包含数字 (0-9)</span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="includeSymbols" checked>
+                        <span data-zh="包含特殊符号 (!@#$%^&*)" data-en="Include Symbols (!@#$%^&*)">包含特殊符号 (!@#$%^&*)</span>
+                    </label>
+                </div>
+                <div class="generated-password">
+                    <input type="text" id="generatedPassword" class="generated-input" readonly>
+                    <button id="copyPassword" class="btn-copy" data-zh="复制" data-en="Copy">复制</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="generateActionBtn" class="btn btn-primary" data-zh="生成" data-en="Generate">生成</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 帮助对话框 -->
+    <div id="helpModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" data-zh="使用帮助" data-en="Help">使用帮助</h3>
+                <button id="closeHelpModal" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-content">
+                    <h4 data-zh="如何使用" data-en="How to Use">如何使用</h4>
+                    <ol>
+                        <li data-zh="在输入框中输入您想要检测的密码" data-en="Enter the password you want to check in the input box">在输入框中输入您想要检测的密码</li>
+                        <li data-zh="点击"检测密码强度"按钮" data-en="Click the 'Analyze Password' button">点击"检测密码强度"按钮</li>
+                        <li data-zh="查看检测结果和改进建议" data-en="View the analysis results and suggestions">查看检测结果和改进建议</li>
+                    </ol>
+                    <h4 data-zh="强度等级说明" data-en="Strength Levels">强度等级说明</h4>
+                    <ul>
+                        <li><span class="strength-very-weak">🔴 极弱</span> - <span data-zh="长度<6或纯数字/字母" data-en="Length < 6 or only numbers/letters">长度<6或纯数字/字母</span></li>
+                        <li><span class="strength-weak">🟠 弱</span> - <span data-zh="长度6-7，字符类型单一" data-en="Length 6-7, single character type">长度6-7，字符类型单一</span></li>
+                        <li><span class="strength-medium">🟡 中等</span> - <span data-zh="长度8-11，包含2-3种字符类型" data-en="Length 8-11, 2-3 character types">长度8-11，包含2-3种字符类型</span></li>
+                        <li><span class="strength-strong">🟢 强</span> - <span data-zh="长度12-15，包含3-4种字符类型" data-en="Length 12-15, 3-4 character types">长度12-15，包含3-4种字符类型</span></li>
+                        <li><span class="strength-very-strong">🔵 极强</span> - <span data-zh="长度≥16，包含4种字符类型且无重复" data-en="Length ≥ 16, 4 character types, no repeats">长度≥16，包含4种字符类型且无重复</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本文件 -->
+    <script src="js/common-passwords.js"></script>
+    <script src="js/keyboard-patterns.js"></script>
+    <script src="js/password-analyzer.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
